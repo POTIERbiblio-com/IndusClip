@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndusClip — Clips vidéo pour l'industrie</title>
+<meta name="description" content="Vos podcasts et conférences industrielles transformés en clips courts sous-titrés pour LinkedIn. 3 clips offerts, dès 240 € HT par mois.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Charte IndusClip : bleu = confiance, orange = action (boutons uniquement), photos réelles partout. */
+:root{--bleu:#143A66;--nuit:#0B1F38;--orange:#F26A1B;--gris:#5B6B7E;--clair:#EEF2F7;--blanc:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--nuit);background:var(--blanc);font-size:17px;line-height:1.5}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit}
+h1,h2{font-family:'Libre Baskerville',Georgia,serif;line-height:1.15}
+h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.band{padding:80px 0}
+.tc{font-weight:800;color:var(--orange);font-size:15px;letter-spacing:.04em;margin-bottom:10px;display:inline-flex;gap:6px;align-items:center}
+.btn{display:inline-block;background:var(--orange);color:var(--nuit);font-weight:800;text-decoration:none;padding:16px 28px;border-radius:999px;font-size:17px;box-shadow:0 6px 18px rgba(242,106,27,.35)}
+.btn:hover{background:#ff7d33}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #fff;box-shadow:none}
+.lead{font-size:19px;color:var(--gris);max-width:560px}
+.ico{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* En-tête */
+header{position:sticky;top:0;z-index:10;background:var(--nuit);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;letter-spacing:.02em}
+nav{display:flex;gap:26px;align-items:center;font-weight:600;font-size:15px}
+nav a{text-decoration:none;opacity:.85}nav a:hover{opacity:1}
+nav .btn{padding:10px 18px;font-size:15px;opacity:1}
+@media(max-width:760px){nav a:not(.btn){display:none}}
+
+/* Haut de page */
+.hero{position:relative;min-height:88vh;display:flex;align-items:center;color:#fff;overflow:hidden}
+.hero>img{position:absolute;inset:0;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,31,56,.92) 0%,rgba(11,31,56,.75) 45%,rgba(11,31,56,.15) 100%)}
+.hero h1{font-size:clamp(36px,5.5vw,64px);max-width:700px;margin-bottom:20px}
+.hero .lead{color:#D6DEEA;margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px}
+.chip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:12px 18px;border-radius:14px;font-weight:600}
+.chip b{font-size:22px;color:#fff}
+.hero .note{margin-top:14px;font-size:14px;color:#C2CCDA}
+
+/* Pour qui */
+.qui{background:var(--clair)}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:36px}
+.pcard{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(11,31,56,.08)}
+.pcard .ph{height:220px;position:relative}
+.pcard .tag{position:absolute;left:16px;bottom:16px;background:var(--bleu);color:#fff;font-weight:800;padding:8px 14px;border-radius:999px;font-size:14px}
+.pcard .in{padding:22px;display:flex;gap:14px;align-items:flex-start}
+.pcard .in .ico{color:var(--orange);flex:none;width:30px;height:30px}
+.pcard p{font-weight:600;font-size:18px}
+
+/* Gains */
+.gains{background:var(--bleu);color:#fff}
+.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px;margin:40px 0 48px}
+.eq .bx{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:22px 26px;text-align:center;min-width:170px}
+.eq .bx b{display:block;font-size:44px;line-height:1;font-weight:800}
+.eq .bx span{color:#C9D5E6;font-weight:600}
+.eq .op{font-size:34px;font-weight:800;color:var(--orange)}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.big3 div{display:flex;gap:16px;align-items:center;background:var(--nuit);border-radius:16px;padding:22px}
+.big3 .ico{color:var(--orange);width:40px;height:40px;flex:none}
+.big3 p{font-weight:600;font-size:18px}
+
+/* Étapes */
+.steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:16px;align-items:center;margin-top:36px}
+.step{text-align:center}
+.step .ph{height:200px;border-radius:18px;overflow:hidden;margin-bottom:16px;position:relative}
+.step .n{position:absolute;top:12px;left:12px;width:42px;height:42px;border-radius:50%;background:var(--orange);color:var(--nuit);font-weight:800;font-size:20px;display:grid;place-items:center}
+.step p{font-weight:800;font-size:19px}
+.step small{color:var(--gris);font-size:15px}
+.arrow{color:var(--orange)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+
+/* Exemple */
+.demo{display:grid;grid-template-columns:1fr 1fr;min-height:520px}
+.demo .ph{position:relative}
+.phone{position:absolute;right:12%;top:50%;transform:translateY(-50%);width:230px;height:430px;border-radius:32px;border:10px solid #0d1117;background:#1c2b44;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.phone img{opacity:.9}
+.phone .sub{position:absolute;left:10px;right:10px;bottom:46px;text-align:center;color:#fff;font-weight:800;font-size:17px;text-shadow:0 2px 6px #000}
+.phone .sub em{font-style:normal;background:var(--orange);color:var(--nuit);padding:0 4px}
+.demo .tx{background:var(--nuit);color:#fff;padding:64px 56px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.checks{list-style:none;padding:0;display:grid;gap:14px}
+.checks li{display:flex;gap:12px;align-items:center;font-weight:600;font-size:18px}
+.checks .ico{color:var(--orange)}
+@media(max-width:860px){.demo{grid-template-columns:1fr}.demo .ph{min-height:520px}.phone{right:50%;transform:translate(50%,-50%)}}
+
+/* Prix */
+.prix{background:var(--nuit);color:#fff}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:36px}
+.pc{background:#fff;color:var(--nuit);border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:12px;position:relative}
+.pc.top{outline:4px solid var(--orange);transform:scale(1.03)}
+.pc .rib{position:absolute;top:-14px;left:30px;background:var(--orange);color:var(--nuit);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px}
+.pc .p{font-size:46px;font-weight:800;line-height:1}
+.pc .p small{font-size:16px;color:var(--gris)}
+.pc ul{list-style:none;padding:0;display:grid;gap:8px;flex:1}
+.pc li{display:flex;gap:8px;align-items:center}
+.pc li .ico{width:20px;height:20px;color:var(--bleu)}
+.pc .btn{text-align:center;box-shadow:none}
+.pc .btn.alt{background:var(--clair)}
+.garantie{margin-top:36px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:600;color:#D6DEEA}
+.garantie .ico{color:var(--orange);width:36px;height:36px}
+
+/* Pourquoi moi */
+.moi{display:grid;grid-template-columns:5fr 6fr}
+.moi .ph{min-height:480px}
+.moi .tx{padding:64px 56px;background:var(--clair)}
+.proj{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.proj div{background:#fff;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:15px}
+.proj .ico{color:var(--bleu);flex:none}
+@media(max-width:860px){.moi{grid-template-columns:1fr}.moi .ph{min-height:300px}.moi .tx{padding:48px 24px}}
+
+/* FAQ */
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:32px}
+.faq div{border:2px solid var(--clair);border-radius:16px;padding:22px}
+.faq .ico{color:var(--orange);margin-bottom:10px}
+.faq b{display:block;margin-bottom:4px}
+.faq span{color:var(--gris)}
+
+/* Contact */
+.cta{position:relative;color:#fff;text-align:center;padding:110px 0;overflow:hidden}
+.cta>img{position:absolute;inset:0;z-index:-2}
+.cta:after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(20,58,102,.86)}
+.cta h2{max-width:760px;margin:0 auto 14px}
+.cta p{color:#D6DEEA;margin-bottom:28px}
+footer{background:var(--nuit);color:#9FB0C7;font-size:14px;padding:28px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h10M4 14h10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 21V9l6 4V9l6 4V5h4l2 16z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8S10 3 7.5 4 9 8 12 8zm0 0s2-5 4.5-4S15 8 12 8z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="#F26A1B"/><path d="M9 16h18l-5-5M31 24H13l5 5" stroke="#0B1F38" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      INDUSCLIP
+    </a>
+    <nav>
+      <a href="#pour-qui">Pour qui</a>
+      <a href="#gains">Vos gains</a>
+      <a href="#prix">Prix</a>
+      <a class="btn" href="#contact">3 clips offerts</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1920&q=80" alt="Studio de podcast avec micros professionnels">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 00:00</p>
+    <h1>Vos podcasts deviennent des clips qui ramènent des clients.</h1>
+    <p class="lead">Clips vidéo sous-titrés pour l'industrie, la logistique et le transport.</p>
+    <div class="chips">
+      <div class="chip"><svg class="ico"><use href="#i-play"/></svg><b>8</b> clips / mois</div>
+      <div class="chip"><svg class="ico"><use href="#i-clock"/></svg><b>5</b> jours</div>
+      <div class="chip"><svg class="ico"><use href="#i-euro"/></svg>dès <b>240 €</b></div>
+    </div>
+    <a class="btn" href="#contact">Recevoir 3 clips offerts</a>
+    <p class="note">Sans engagement · Vous validez tout avant publication</p>
+  </div>
+</section>
+
+<section class="band qui" id="pour-qui">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 00:12</p>
+    <h2>C'est pour vous si…</h2>
+    <div class="cards3">
+      <div class="pcard">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80" alt="Ingénieur en réunion devant un tableau de production"><span class="tag">Consultant · Formateur</span></div>
+        <div class="in"><svg class="ico"><use href="#i-users"/></svg><p>Des prospects convaincus avant l'appel</p></div>
+      </div>
+      <div class="pcard">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" alt="Table de mixage et micros en studio"><span class="tag">Média · Podcast</span></div>
+        <div class="in"><svg class="ico"><use href="#i-mic"/></svg><p>Plus de visibilité à vendre à vos sponsors</p></div>
+      </div>
+      <div class="pcard">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80" alt="Atelier industriel moderne"><span class="tag">Entreprise industrielle</span></div>
+        <div class="in"><svg class="ico"><use href="#i-factory"/></svg><p>Vos métiers visibles, vos recrutements facilités</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band gains" id="gains">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 00:24</p>
+    <h2>Ce que vous gagnez</h2>
+    <div class="eq">
+      <div class="bx"><b>1</b><span>épisode d'1 h</span></div>
+      <div class="op">→</div>
+      <div class="bx"><b>8</b><span>clips</span></div>
+      <div class="op">→</div>
+      <div class="bx"><b>1 mois</b><span>de posts LinkedIn</span></div>
+    </div>
+    <div class="big3">
+      <div><svg class="ico"><use href="#i-clock"/></svg><p><b>0 h</b> de montage pour vous</p></div>
+      <div><svg class="ico"><use href="#i-chart"/></svg><p>Votre expertise vue chaque semaine</p></div>
+      <div><svg class="ico"><use href="#i-gift"/></svg><p><b>3 clips offerts</b> pour tester</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 00:37</p>
+    <h2>Comment ça marche</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=700&q=80" alt="Enregistrement d'un podcast"><span class="n">1</span></div>
+        <p>Vous envoyez l'épisode</p><small>Un simple lien</small>
+      </div>
+      <svg class="ico arrow" width="40" height="40"><use href="#i-arrow"/></svg>
+      <div class="step">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=700&q=80" alt="Montage vidéo sur ordinateur"><span class="n">2</span></div>
+        <p>Je découpe et sous-titre</p><small>Les passages qui parlent aux pros</small>
+      </div>
+      <svg class="ico arrow" width="40" height="40"><use href="#i-arrow"/></svg>
+      <div class="step">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=700&q=80" alt="Smartphone affichant une vidéo"><span class="n">3</span></div>
+        <p>Vous validez et publiez</p><small>Sous 5 jours ouvrés</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo">
+  <div class="ph">
+    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=1200&q=80" alt="Poste de montage vidéo">
+    <div class="phone">
+      <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=500&q=80" alt="">
+      <p class="sub">« Le stock, c'est l'eau qui cache <em>les rochers</em> »</p>
+    </div>
+  </div>
+  <div class="tx">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 00:49</p>
+    <h2>Un clip IndusClip</h2>
+    <ul class="checks">
+      <li><svg class="ico"><use href="#i-check"/></svg>Format vertical et carré</li>
+      <li><svg class="ico"><use href="#i-check"/></svg>Sous-titres lisibles sans le son</li>
+      <li><svg class="ico"><use href="#i-check"/></svg>30 à 60 secondes</li>
+      <li><svg class="ico"><use href="#i-check"/></svg>Titre et texte du post fournis</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band prix" id="prix">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 01:05</p>
+    <h2>Les prix</h2>
+    <div class="price">
+      <div class="pc">
+        <b>Test</b><p class="p">0 €</p>
+        <ul><li><svg class="ico"><use href="#i-check"/></svg>3 clips</li><li><svg class="ico"><use href="#i-check"/></svg>Sans engagement</li></ul>
+        <a class="btn alt" href="#contact">Tester</a>
+      </div>
+      <div class="pc top">
+        <span class="rib">Le plus choisi</span>
+        <b>Essentiel</b><p class="p">240 € <small>HT / mois</small></p>
+        <ul><li><svg class="ico"><use href="#i-check"/></svg>8 clips / mois</li><li><svg class="ico"><use href="#i-check"/></svg>Vertical + carré</li><li><svg class="ico"><use href="#i-check"/></svg>Sous-titres</li></ul>
+        <a class="btn" href="#contact">Choisir Essentiel</a>
+      </div>
+      <div class="pc">
+        <b>Pro</b><p class="p">420 € <small>HT / mois</small></p>
+        <ul><li><svg class="ico"><use href="#i-check"/></svg>16 clips / mois</li><li><svg class="ico"><use href="#i-check"/></svg>Textes des posts</li><li><svg class="ico"><use href="#i-check"/></svg>Planning de publication</li></ul>
+        <a class="btn alt" href="#contact">Choisir Pro</a>
+      </div>
+    </div>
+    <div class="garantie"><svg class="ico"><use href="#i-shield"/></svg>Un clip ne vous plaît pas ? Je le refais gratuitement. · À l'unité : 35 € le clip</div>
+  </div>
+</section>
+
+<section class="moi">
+  <div class="ph"><img src="https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=1000&q=80" alt="Équipe en gilets haute visibilité sur le terrain"></div>
+  <div class="tx">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 01:18</p>
+    <h2>Je viens du terrain</h2>
+    <p class="lead">En alternance Qualité, Logistique et Organisation dans le ferroviaire. Je sais quel passage fera réagir un chef d'atelier.</p>
+    <div class="proj">
+      <div><svg class="ico"><use href="#i-book"/></svg>Bouquinote · bibliothèque en ligne</div>
+      <div><svg class="ico"><use href="#i-book"/></svg>Bouquilibre · livres libres</div>
+      <div><svg class="ico"><use href="#i-train"/></svg>Outil retards Ligne H</div>
+      <div><svg class="ico"><use href="#i-code"/></svg>Outil de découpe automatique</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 01:32</p>
+    <h2>Vos questions</h2>
+    <div class="faq">
+      <div><svg class="ico"><use href="#i-lock"/></svg><b>Les droits ?</b><span>Ils restent à vous.</span></div>
+      <div><svg class="ico"><use href="#i-clock"/></svg><b>Le délai ?</b><span>5 jours ouvrés.</span></div>
+      <div><svg class="ico"><use href="#i-stop"/></svg><b>Arrêter ?</b><span>Quand vous voulez.</span></div>
+      <div><svg class="ico"><use href="#i-card"/></svg><b>Le paiement ?</b><span>Facture mensuelle, virement.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1920&q=80" alt="">
+  <div class="wrap">
+    <p class="tc"><svg class="ico" width="18" height="18"><use href="#i-play"/></svg> 01:45</p>
+    <h2>Envoyez votre dernier épisode, recevez 3 clips offerts.</h2>
+    <p>Réponse sous 24 h · Sans engagement</p>
+    <a class="btn" href="mailto:TON-EMAIL?subject=3%20clips%20offerts">Écrire à TON-EMAIL</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© IndusClip · Clips vidéo pour l'industrie, la logistique et le transport</span>
+    <span>Mentions légales : [à compléter après déclaration] · Photos : Unsplash</span>
+  </div>
+</footer>
+
+</body>
+</html>
