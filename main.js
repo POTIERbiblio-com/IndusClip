@@ -40,12 +40,13 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const plain = lines => (lines || []).join(' ').replace(/\*/g, '').replace(/[«»]/g, '');
-  const words = (txt, base, step) => { let on = false, k = 0;
-    return txt.split(' ').map(w => { let hl = on;
-      const m = w.match(/^(\*?)(.*?)(\*?)([.,!?:;»]*)$/); w = m[2] + m[4];
-      if (m[1]) { hl = true; on = true; }
-      if (m[3]) { on = false; }
-      return `<span class="${hl ? 'hl' : ''}" style="animation-delay:${base + (k++) * step}ms">${esc(w)}</span>`; }).join(' '); };
+  const words = (txt, base, step) => { let on = false, k = 0; const out = []; let grp = null;
+    txt.split(' ').forEach(w => { const m = w.match(/^(\*?)(.*?)(\*?)([.,!?:;»]*)$/); w = m[2] + m[4];
+      if (m[1]) on = true; const hl = on; if (m[3]) on = false;
+      if (hl) { if (!grp) { grp = { ws: [], k: k++ }; out.push(grp); } grp.ws.push(w); if (!on) grp = null; }
+      else { grp = null; out.push({ w, k: k++ }); } });
+    return out.map(x => x.ws ? `<span class="hl" style="animation-delay:${base + x.k * step}ms">${esc(x.ws.join(' '))}</span>`
+      : `<span style="animation-delay:${base + x.k * step}ms">${esc(x.w)}</span>`).join(' '); };
   const capHTML = (lines, step) => { if (!lines) return ''; let b = 0;
     return lines.map(t => { const h = `<div>${words(t, b, step)}</div>`; b += t.split(' ').length * step; return h; }).join(''); };
   const ICO = {
@@ -147,52 +148,85 @@
   };
   const logoSVG = () => { const l = document.querySelector('.logo svg'); return l ? l.outerHTML : ''; };
 
+  G.count = (s, v) => `<div class="g-count"><b data-to="${s.g.to}" data-suf="${esc(s.g.suf || '')}">0</b><span>${esc((s.g.lab[v] || s.g.lab.pub))}</span></div>`;
+  G.end = (s, v) => `<div class="g-end"><div><span class="lg">${logoSVG()}</span><b>Indus<span>Clip</span></b><p>${esc(s.g.line[v] || s.g.line.pub)}</p></div></div>`;
+  const VSRC = (id, big) => (big ? [720, 360] : [360]).map(q => `<source src="https://assets.mixkit.co/videos/${id}/${id}-${q}.mp4" type="video/mp4">`).join('');
+  const TRANS = ['t-punch', 't-whip', 't-slide', 't-zoomout', 't-glitch', 't-whipl'];
+  const KB = ['kb-in', 'kb-l', 'kb-r', 'kb-up'];
+
   // Monte un lecteur dans un élément .vc. big = plein écran avec le son.
   const mount = (el, o) => {
-    const scenes = C[el.dataset.clip]; if (!scenes) return null;
+    const beats = C[el.dataset.clip]; if (!beats) return null;
     const big = !!o.big, still = !!o.still;
-    el.innerHTML = `<div class="stage"></div>${still ? '' : '<div class="bar"><i></i></div>'}`;
-    const stage = el.querySelector('.stage'), bar = el.querySelector('.bar i');
-    let idx = -1, timer = null, playing = false, token = 0;
-    const dur = s => big ? Math.max(2, Math.round(s.d / Audio.BEAT)) * Audio.BEAT : s.d;
-    const total = () => scenes.reduce((a, s) => a + dur(s), 0);
+    el.innerHTML = `<div class="stage"><div class="layers"></div><div class="ovl"></div><div class="flash"></div></div>${still ? '' : '<div class="bar"><i></i></div>'}`;
+    const layers = el.querySelector('.layers'), ovl = el.querySelector('.ovl'), flash = el.querySelector('.flash'), bar = el.querySelector('.bar i');
+    let idx = -1, timers = [], playing = false, token = 0, cutN = 0;
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const later = (f, ms) => timers.push(setTimeout(f, ms));
+    const dur = b => big ? Math.max(3, Math.round(b.d / Audio.BEAT)) * Audio.BEAT : b.d;
+    const total = () => beats.reduce((a, b) => a + dur(b), 0);
+    // Storyboard (structure du scénario) sous le clip
+    const sb = o.sb;
+    if (sb && !sb.childElementCount) { const T = beats.reduce((a, b) => a + b.d, 0); const parts = [];
+      beats.forEach((b, i) => { const l = parts[parts.length - 1]; if (l && l.p === b.p) { l.d += b.d; l.to = i; } else parts.push({ p: b.p, d: b.d, from: i, to: i }); });
+      sb.innerHTML = parts.map(x => `<span data-from="${x.from}" data-to="${x.to}" style="flex:${x.d}"><i></i>${esc((window.CPARTS || {})[x.p] || x.p)}</span>`).join(''); }
+    const mark = i => { if (sb) sb.querySelectorAll('span').forEach(s => s.classList.toggle('on', i >= +s.dataset.from && i <= +s.dataset.to)); };
+    const addShot = (b, id, first) => {
+      const ly = document.createElement('div');
+      ly.className = 'ly ' + (still ? '' : (first && cutN === 0 ? '' : TRANS[cutN % TRANS.length]));
+      ly.style.backgroundImage = `url("${b.img}")`;
+      if (id) { ly.innerHTML = `<video muted playsinline loop preload="${still ? 'metadata' : 'auto'}" class="${KB[(cutN + id) % KB.length]}">${VSRC(id, big)}</video>`;
+        const vd = ly.firstChild; vd.muted = true;
+        vd.addEventListener('playing', () => vd.classList.add('ok'));
+        vd.addEventListener('loadeddata', () => { if (still) { try { vd.currentTime = 1.2; } catch (e) {} vd.classList.add('ok'); } });
+        if (!still) { const pr = vd.play(); pr && pr.catch && pr.catch(() => {}); } }
+      layers.appendChild(ly); cutN++;
+      while (layers.children.length > 2) layers.firstChild.remove();
+      if (big && !first) Audio.whoosh();
+    };
     const show = i => {
-      const s = scenes[i]; idx = i; const my = ++token; const v = o.v();
-      const cap = s.cap ? (s.cap[v] || s.cap.pub) : null;
-      let media = '';
-      if (s.k === 'photo' || s.k === 'talk') media = `<div class="media ${s.fx || 'zoom'}"><img src="${s.img}" alt=""></div>`;
-      else if (s.k === 'end') media = `<div class="g-end"><div><span class="lg">${logoSVG()}</span><b>Indus<span>Clip</span></b><p>${esc(s.line || '')}</p></div></div>`;
-      else media = G[s.k](s, v);
-      stage.innerHTML = media + (s.k !== 'end' ? '<div class="shade"></div>' : '')
-        + (s.tag ? `<div class="tag2">${esc(s.tag)}</div>` : '')
-        + (s.k === 'talk' ? `<div class="who"><b>${esc(s.who)}</b>${s.org ? `<span>${esc(s.org)}</span>` : ''}</div>` : '')
-        + (cap ? `<div class="sub2">${capHTML(cap, big ? 170 : 110)}</div>` : '');
-      const am = stage.querySelector('animateMotion');
+      const b = beats[i]; idx = i; const my = ++token; const v = o.v(); clear(); mark(i);
+      const cap = b.cap ? (b.cap[v] || b.cap.pub) : null;
+      const hook = b.p === 'hook';
+      ovl.innerHTML = (b.g ? G[b.g.t]({ ...b, ...b.g, items: b.g.items ? b.g.items : undefined, g: b.g }, v) : '')
+        + (b.tag ? `<div class="tag2">${esc(b.tag)}</div>` : '')
+        + (b.who ? `<div class="who"><b>${esc(b.who[0])}</b><span>${esc(b.who[1] || '')}</span></div>` : '')
+        + (cap ? `<div class="${hook ? 'hookt' : 'sub2'}">${capHTML(cap, hook ? 140 : (big ? 150 : 110))}</div>` : '');
+      ovl.classList.toggle('hasg', !!b.g && b.g.t !== 'end');
+      const am = ovl.querySelector('animateMotion');
       if (am && am.beginElement) setTimeout(() => { try { am.beginElement(); am.parentNode.style.opacity = 1; } catch (e) {} }, 300);
-      if (still) { stage.classList.add('frozen'); return; }
-      stage.classList.remove('cut'); void stage.offsetWidth; stage.classList.add('cut');
-      const d = dur(s), t0 = scenes.slice(0, i).reduce((a, x) => a + dur(x), 0), T = total();
+      const cnt = ovl.querySelector('.g-count b');
+      if (cnt) { const to = +cnt.dataset.to, suf = cnt.dataset.suf, t0 = performance.now();
+        const st = t => { const k = Math.min(1, (t - t0) / 1100); cnt.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1 && !still) requestAnimationFrame(st); };
+        if (still) cnt.textContent = to + suf; else requestAnimationFrame(st); }
+      const d = dur(b), shots = b.v.length ? b.v : [null];
+      if (still) { layers.innerHTML = ''; addShot(b, shots[0], true); el.querySelector('.stage').classList.add('frozen'); return; }
+      if (b.g && b.g.t === 'end') { layers.innerHTML = ''; }
+      flash.classList.remove('go'); void flash.offsetWidth; if (i > 0) flash.classList.add('go');
+      shots.forEach((id, k) => later(() => { if (my === token) addShot(b, id, k === 0 && i === 0); }, Math.round(k * d / shots.length)));
+      // précharge le plan suivant
+      const nb = beats[(i + 1) % beats.length]; if (nb && nb.v[0]) { const pv = document.createElement('video'); pv.preload = 'auto'; pv.muted = true; pv.innerHTML = VSRC(nb.v[0], big); }
+      const t0 = beats.slice(0, i).reduce((a, x) => a + dur(x), 0), T = total();
       bar.style.transition = 'none'; bar.style.width = (t0 / T * 100) + '%'; void bar.offsetWidth;
       bar.style.transition = `width ${d}ms linear`; bar.style.width = ((t0 + d) / T * 100) + '%';
-      clearTimeout(timer);
-      const last = i === scenes.length - 1;
-      const go = () => { if (my !== token || !playing) return; if (last && big) { o.onEnd && o.onEnd(); playing = false; return; } show((i + 1) % scenes.length); };
+      const last = i === beats.length - 1;
+      const go = () => { if (my !== token || !playing) return; if (last && big) { o.onEnd && o.onEnd(); playing = false; return; } show((i + 1) % beats.length); };
       if (big) {
-        if (i > 0) Audio.whoosh();
-        if (s.k === 'label') Audio.beep(.9);
-        if (s.k === 'map') Audio.engine();
-        if (s.k === 'check') (s.items[v] || s.items.pub).forEach((_, k) => Audio.ding(.3 + k * .45));
-        if (s.k === 'end') Audio.chime();
-        const vo = VO[el.dataset.clip] && VO[el.dataset.clip][v] && VO[el.dataset.clip][v][i]; let spoke = !(Voice.on && vo), waited = false;
+        if (b.g && b.g.t === 'label') Audio.beep(.9);
+        if (b.g && b.g.t === 'map') Audio.engine();
+        if (b.g && b.g.t === 'check') (b.g.items[v] || b.g.items.pub).forEach((_, k) => Audio.ding(.3 + k * .45));
+        if (b.g && (b.g.t === 'end' || b.g.t === 'count')) Audio.chime();
+        const vo = VO[el.dataset.clip] && VO[el.dataset.clip][v] && VO[el.dataset.clip][v][i];
+        let spoke = !(Voice.on && vo), waited = false;
         const maybe = () => { if (spoke && waited) go(); };
         if (!spoke) { Audio.duck(true); Voice.say(vo, () => { Audio.duck(false); setTimeout(() => { spoke = true; maybe(); }, 250); }); }
-        timer = setTimeout(() => { waited = true; maybe(); }, d);
-      } else timer = setTimeout(go, d);
+        later(() => { waited = true; maybe(); }, d);
+      } else later(go, d);
     };
     const ctl = {
       play() { if (playing) return; playing = true; show(idx < 0 ? 0 : idx); },
-      pause() { playing = false; token++; clearTimeout(timer); },
-      restart() { playing = true; show(0); },
+      pause() { playing = false; token++; clear(); layers.querySelectorAll('video').forEach(x => x.pause()); },
+      restart() { playing = true; cutN = 0; show(0); },
       redraw() { if (idx >= 0) show(idx); },
       get playing() { return playing; },
     };
@@ -246,7 +280,7 @@
     if (!C[el.dataset.clip]) return;
     const wrap = el.closest('.vcwrap'); const still = el.dataset.static !== undefined;
     const v = () => (wrap && wrap.dataset.v) || 'pub';
-    const p = mount(el, { still, v });
+    const p = mount(el, { still, v, sb: wrap && wrap.querySelector('.sb') });
     el.insertAdjacentHTML('beforeend', `<span class="vopen">${ICO.play}<span>Voir en grand<small>avec le son</small></span></span>`);
     el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', 'Voir le clip en plein écran, avec le son');
     const open = () => { if (p && !still) p.pause(); openViewer(el.dataset.clip, v()); };

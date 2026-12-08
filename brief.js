@@ -36,7 +36,8 @@
       ['Offre', val(f.offre)], ['Nombre de clips', val(f.nb)], ['Début souhaité', val(f.debut) ? new Date(val(f.debut)).toLocaleDateString('fr-FR') : '']]],
     ['3. Les contenus', [
       ['Liens des épisodes', val(f.liens)], ['Durée totale', val(f.duree)], ['Langue', val(f.langue)]]],
-    ['4. Objectif et public', [
+    ['4. Sujet, objectif et public', [
+      ['Sujet', group('sujet')], ['Thème ou idée', val(f.theme)], ['À mettre en avant', group('promo')],
       ['Objectifs', group('obj')], ['Univers', group('univ')], ['Vocabulaire', group('voc')], ['Public visé', val(f.cible)], ['Réseaux', group('res')], ['Option multi-réseaux', group('multi')]]],
     ['5. Style', [
       ['Ton', group('ton')], ['Voix', group('voix')], ['Musique', group('mus')], ['Sous-titres', group('sst')], ['Formats', group('fmt')]]],
