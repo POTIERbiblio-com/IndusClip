@@ -342,3 +342,81 @@ footer a:hover{color:#fff}
 .episode.quick.in .phones .phone:nth-child(1){animation-delay:.1s}.episode.quick.in .phones .phone:nth-child(2){animation-delay:.3s}.episode.quick.in .phones .phone:nth-child(3){animation-delay:.5s}
 .episode.quick.in .phone .sub{animation-delay:.9s}
 .split .tx.dark .ico{color:var(--orange);flex:none}
+
+/* ===== V4 : stickers + lecteur de clips ===== */
+.stk{display:inline-block;width:96px;height:96px;filter:drop-shadow(0 8px 14px rgba(11,31,56,.22));animation:float 5s ease-in-out infinite}
+.stk svg{width:100%;height:100%;display:block}
+.stk.sm{width:72px;height:72px}.stk.lg{width:124px;height:124px}
+.stk.abs{position:absolute;z-index:3}
+.stk.t1{transform:rotate(-8deg)}.stk.t2{transform:rotate(7deg)}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.rel{position:relative}
+@media(max-width:700px){.stk.abs{width:64px;height:64px}.stk.hide-m{display:none}}
+
+/* Lecteur de clip (style : cadre net sur fond flouté, textes narratifs) */
+.clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;justify-items:center;margin-top:36px}
+.clipwrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:300px}
+.clip{position:relative;width:100%;aspect-ratio:9/16;border-radius:30px;border:9px solid #0d1117;overflow:hidden;background:#111;box-shadow:0 24px 50px rgba(11,31,56,.35);font-family:Fredoka,Inter,sans-serif;cursor:pointer;isolation:isolate}
+.clip .bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(18px) brightness(.55);transform:scale(1.1);transition:background-image .1s}
+.clip .fr{position:absolute;left:0;right:0;top:50%;height:42%;transform:translateY(-50%);overflow:hidden}
+.clip .fr.tall{height:62%}
+.clip .fr img{width:100%;height:100%;object-fit:cover}
+.clip .fr.zoom img{animation:czoom 2.6s ease-out forwards}
+.clip .fr.panl img{animation:cpanl 2.6s linear forwards}
+.clip .fr.panr img{animation:cpanr 2.6s linear forwards}
+.clip .fr.beat{animation:cbeat .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes czoom{from{transform:scale(1)}to{transform:scale(1.18)}}
+@keyframes cpanl{from{transform:scale(1.2) translateX(6%)}to{transform:scale(1.2) translateX(-6%)}}
+@keyframes cpanr{from{transform:scale(1.2) translateX(-6%)}to{transform:scale(1.2) translateX(6%)}}
+@keyframes cbeat{from{transform:translateY(-50%) scale(1.08)}to{transform:translateY(-50%) scale(1)}}
+.clip .cap{position:absolute;left:8%;right:8%;text-align:center;color:#fff;font-weight:700;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.clip .cap.top{bottom:calc(50% + 23%)}
+.clip .cap.bot{top:calc(50% + 23%)}
+.clip .fr.tall~.cap.top{bottom:calc(50% + 33%)}
+.clip .fr.tall~.cap.bot{top:calc(50% + 33%)}
+.clip .cap span{display:inline-block;opacity:0;transform:translateY(10px) scale(.9);animation:wpop .35s cubic-bezier(.2,1.5,.4,1) forwards}
+.clip .cap .l1{font-size:clamp(15px,5.2cqw,22px)}
+.clip .cap .l2{font-size:clamp(12px,4cqw,16px);font-weight:600}
+.clip .cap .hl{color:#FFC9A3}
+.clip .cap .or{color:var(--orange)}
+.clip .cap .big{font-size:clamp(30px,13cqw,52px);color:#FFC9A3}
+.clip .cap .chip{background:var(--orange);color:var(--nuit);border-radius:10px;padding:0 8px;text-shadow:none}
+@keyframes wpop{to{opacity:1;transform:none}}
+.clip{container-type:inline-size}
+.clip .bar{position:absolute;top:10px;left:12px;right:12px;height:3px;background:rgba(255,255,255,.25);border-radius:3px;z-index:4}
+.clip .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.clip .mus{position:absolute;left:12px;bottom:12px;display:flex;align-items:flex-end;gap:2px;height:16px;z-index:4;color:#fff;font-size:11px;font-weight:600;margin:0}
+.clip .mus b{width:3px;background:#FFC9A3;border-radius:2px;animation:eq 0.6s ease-in-out infinite}
+.clip .mus b:nth-child(2){animation-delay:.15s}.clip .mus b:nth-child(3){animation-delay:.3s}.clip .mus b:nth-child(4){animation-delay:.45s}
+.clip .mus em{font-style:normal;margin-left:6px;opacity:.9}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+.clip.paused .mus b{animation-play-state:paused}
+.clip .emo{position:absolute;right:10%;top:22%;font-size:clamp(26px,12cqw,46px);z-index:4;animation:epop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes epop{from{transform:scale(0) rotate(-20deg)}to{transform:scale(1) rotate(8deg)}}
+.clip .end{position:absolute;inset:0;background:var(--nuit);display:grid;place-items:center;text-align:center;color:#fff;z-index:5;opacity:0;pointer-events:none;transition:opacity .3s}
+.clip .end.on{opacity:1}
+.clip .end b{display:block;font-size:clamp(18px,8cqw,30px);letter-spacing:.04em}
+.clip .end span{color:#FFC9A3;font-size:clamp(12px,4.5cqw,17px)}
+.clip .pp{position:absolute;right:12px;bottom:10px;z-index:6;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;border:0;display:grid;place-items:center;font-size:12px}
+.cliplabel{font-weight:800;text-align:center}
+.cliplabel small{display:block;font-weight:600;color:var(--gris)}
+.dark .cliplabel small,.blue .cliplabel small{color:#C9D5E6}
+.demo-note{font-size:14px;color:var(--gris);margin-top:20px;text-align:center}
+
+/* Recette de montage */
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:36px}
+.rc{position:relative;background:#fff;border-radius:20px;padding:26px 22px 24px;box-shadow:0 10px 30px rgba(11,31,56,.08);overflow:visible}
+.rc .num{font-family:Fredoka,Inter,sans-serif;font-weight:700;font-size:44px;color:var(--orange);line-height:1}
+.rc b{display:block;font-size:19px;margin:8px 0 4px}
+.rc span{color:var(--gris)}
+.rc .stk{position:absolute;right:-12px;top:-22px;width:70px;height:70px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:32px}
+.vs>div{border-radius:20px;padding:28px}
+.vs .them{background:#fff;border:2px dashed #C9D2DD}
+.vs .us{background:var(--bleu);color:#fff}
+.vs ul{list-style:none;padding:0;display:grid;gap:12px;margin-top:14px}
+.vs li{display:flex;gap:10px;align-items:flex-start}
+.vs .them .ico{color:#B4231A}.vs .us .ico{color:var(--orange)}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.stk,.clip .mus b{animation:none!important}}
+.hero2 .acts{align-items:center}
