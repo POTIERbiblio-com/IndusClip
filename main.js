@@ -283,9 +283,41 @@
   addEventListener('popstate', () => close(true));
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
+  // ---------- Vraies vidéos (fichiers MP4 montés) ----------
+  const REAL = window.REAL || {};
+  const openReal = (key) => {
+    if (box) return;
+    box = document.createElement('div'); box.className = 'vbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    box.innerHTML = `<video class="rvid" src="${REAL[key]}" playsinline autoplay></video>
+      <div class="vtop"><span></span><span class="vbtns"><button type="button" class="ib" data-a="close" aria-label="Fermer">${ICO.close}</button></span></div>
+      <div class="vend" hidden><button type="button" class="btn" data-a="replay">${ICO.replay} Revoir</button><a class="btn soft" href="contact.html">Recevoir 3 clips offerts</a></div>`;
+    document.body.appendChild(box); document.documentElement.classList.add('noscroll');
+    const vd = box.querySelector('video'), endEl = box.querySelector('.vend');
+    vd.muted = false; const pr = vd.play(); pr && pr.catch && pr.catch(() => {});
+    vd.addEventListener('ended', () => endEl.hidden = false);
+    box.addEventListener('click', e => { const b = e.target.closest('button');
+      if (!b) { if (e.target === vd) vd.paused ? vd.play() : vd.pause(); return; }
+      if (b.dataset.a === 'close') close();
+      if (b.dataset.a === 'replay') { endEl.hidden = true; vd.currentTime = 0; vd.play(); } });
+    box._p = { pause() { vd.pause(); } };
+    try { history.pushState({ vbox: 1 }, ''); } catch (e) {}
+  };
+  document.querySelectorAll('.vc[data-clip]').forEach(el => {
+    const k = el.dataset.clip; if (!REAL[k]) return;
+    el.dataset.real = '1';
+    el.innerHTML = `<video src="${REAL[k]}" muted playsinline loop autoplay preload="metadata"></video><span class="vopen">${ICO.play}<span>Voir en grand<small>avec le son</small></span></span>`;
+    const vd = el.querySelector('video'); vd.muted = true;
+    if (el.dataset.static !== undefined) { vd.removeAttribute('autoplay'); vd.addEventListener('loadeddata', () => { try { vd.currentTime = 4; } catch (e) {} }); }
+    el.setAttribute('role', 'button'); el.setAttribute('tabindex', '0'); el.setAttribute('aria-label', 'Voir le clip en plein écran, avec le son');
+    const open = () => { vd.pause(); openReal(k); };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    const w = el.closest('.vcwrap'); if (w) { w.querySelectorAll('.vtog,.sb').forEach(x => x.remove()); }
+  });
+
   // ---------- Aperçus dans les pages ----------
   document.querySelectorAll('.vc[data-clip]').forEach(el => {
-    if (!C[el.dataset.clip]) return;
+    if (!C[el.dataset.clip] || el.dataset.real) return;
     const wrap = el.closest('.vcwrap'); const still = el.dataset.static !== undefined;
     const v = () => (wrap && wrap.dataset.v) || 'pub';
     const p = mount(el, { still, v, sb: wrap && wrap.querySelector('.sb') });
