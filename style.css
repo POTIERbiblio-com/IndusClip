@@ -420,3 +420,36 @@ footer a:hover{color:#fff}
 @media(max-width:760px){.vs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.stk,.clip .mus b{animation:none!important}}
 .hero2 .acts{align-items:center}
+
+/* ===== V5 ===== */
+/* Haut de page : image entière, plus compacte, boutons généreux */
+.hero2{min-height:0;height:clamp(520px,74vh,720px);align-items:center}
+.hero2>img{animation:none;object-position:center 40%}
+.hero2:after{background:linear-gradient(90deg,rgba(11,31,56,.82) 0%,rgba(11,31,56,.45) 45%,rgba(11,31,56,0) 75%)}
+.hero2 .wrap{padding-bottom:0}
+.hero2 h1{margin-bottom:34px}
+.hero2 .acts{gap:16px}
+.hero2 .acts .btn{padding:20px 34px;font-size:18px}
+.hero2 .acts .btn.ghost{border-width:2px;background:rgba(255,255,255,.08)}
+@media(max-width:600px){.hero2{height:auto;min-height:480px;padding:56px 0}.hero2 .acts .btn{padding:17px 26px;font-size:17px}}
+
+/* Captures fixes */
+.clip.still{cursor:default}
+.clip.still .cap span,.clip.still .emo{animation:none!important;opacity:1;transform:none}
+.clip.still .fr img{animation:none!important}
+.clip .emo{width:clamp(44px,22cqw,74px);height:clamp(44px,22cqw,74px);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));font-size:0}
+.clip .emo svg{width:100%;height:100%}
+
+/* Groupes d'exemples par secteur */
+.sector-head{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.sector-head .stk{width:72px;height:72px;animation:none}
+
+/* FAQ v2 : cartes illustrées */
+.faq2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin-top:36px;text-align:left}
+.fq{position:relative;background:#fff;border-radius:22px;padding:26px 24px 24px;box-shadow:0 12px 32px rgba(11,31,56,.09);overflow:hidden;transition:transform .3s,box-shadow .3s}
+.fq:hover{transform:translateY(-6px) rotate(-.5deg);box-shadow:0 20px 44px rgba(11,31,56,.16)}
+.fq:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--bleu),var(--orange))}
+.fq .stk{width:92px;height:92px;animation:none;margin-bottom:14px}
+.fq b{display:block;font-size:19px;margin-bottom:10px}
+.fq .ans{font-size:15px}
+.fq p{color:var(--gris);font-size:15px;margin-top:10px}

@@ -55,6 +55,7 @@
   document.querySelectorAll('.clip[data-clip]').forEach(el => {
     const scenes = C[el.dataset.clip]; if (!scenes) return;
     const total = scenes.reduce((a, s) => a + s.d, 0);
+    const still = el.dataset.static !== undefined;
     el.innerHTML = `<div class="bg"></div><div class="fr"><img alt=""></div><div class="cap top"></div><div class="cap bot"></div>
       <div class="bar"><i></i></div><p class="mus"><b></b><b></b><b></b><b></b><em>♪ musique</em></p>
       <div class="end"><div><b>INDUSCLIP</b><span>${esc(el.dataset.end || 'Clips pour l\'industrie')}</span></div></div>
@@ -67,18 +68,21 @@
     const show = i => {
       const s = scenes[i]; idx = i;
       el.querySelectorAll('.emo').forEach(e => e.remove());
+      const ST = window.STK || {};
       end.classList.toggle('on', !!s.end);
       bg.style.backgroundImage = `url("${s.img}")`; img.src = s.img;
       fr.className = 'fr' + (s.frame === 'tall' ? ' tall' : '');
       void fr.offsetWidth;
       fr.classList.add(s.fx || 'zoom'); if (s.beat) fr.classList.add('beat');
       top.innerHTML = capHTML(s.top); bot.innerHTML = capHTML(s.bot);
-      if (s.emo) { const e = document.createElement('div'); e.className = 'emo'; e.textContent = s.emo; el.appendChild(e); }
+      if (s.st && ST[s.st]) { const e = document.createElement('div'); e.className = 'emo'; e.innerHTML = ST[s.st]; el.appendChild(e); }
       elapsed = scenes.slice(0, i).reduce((a, x) => a + x.d, 0);
       bar.style.transition = 'none'; bar.style.width = (elapsed / total * 100) + '%'; void bar.offsetWidth;
       bar.style.transition = `width ${s.d}ms linear`; bar.style.width = ((elapsed + s.d) / total * 100) + '%';
+      if (still) return;
       clearTimeout(timer); timer = setTimeout(() => show((i + 1) % scenes.length), s.d);
     };
+    if (still) { el.querySelectorAll('.bar,.mus,.pp').forEach(x => x.remove()); show(+el.dataset.static || 0); return; }
     const play = () => { if (playing) return; playing = true; el.classList.remove('paused'); pp.textContent = '❚❚'; show(idx < 0 ? 0 : idx); };
     const pause = () => { playing = false; clearTimeout(timer); el.classList.add('paused'); pp.textContent = '▶'; };
     el.addEventListener('click', () => playing ? pause() : play());
