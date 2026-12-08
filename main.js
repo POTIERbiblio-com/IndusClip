@@ -114,19 +114,17 @@
     };
   })();
 
-  // ---------- Voix off de démonstration (synthèse vocale du téléphone) ----------
+  // ---------- Voix off : fichiers MP3 enregistrés (voix/clip-pub-0.mp3…), seulement si fournis ----------
+  const VO = window.VO || {};
   const Voice = (() => {
-    const ss = window.speechSynthesis; let v = null, on = true;
-    const pick = () => { if (!ss) return; const vs = ss.getVoices().filter(x => /^fr/i.test(x.lang));
-      v = vs.find(x => /Thomas|Amélie|Audrey|Google|Denise|Henri|Paul/i.test(x.name)) || vs[0] || null; };
-    if (ss) { pick(); ss.onvoiceschanged = pick; }
+    let cur = null, on = true;
     return {
-      ok: !!ss, set on(x) { on = x; if (!x && ss) ss.cancel(); }, get on() { return on; },
-      say(text, done) { if (!ss || !on || !text) { done && done(false); return; }
-        ss.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = 1.05; u.pitch = 1;
-        let fin = false; const end = () => { if (!fin) { fin = true; done && done(true); } };
-        u.onend = end; u.onerror = end; ss.speak(u); setTimeout(end, 9000); },
-      stop() { if (ss) ss.cancel(); },
+      ok: true, set on(x) { on = x; if (!x && cur) cur.pause(); }, get on() { return on; },
+      say(url, done) { if (!on || !url) { done && done(false); return; }
+        if (cur) cur.pause(); const a = new window.Audio(url); cur = a; let fin = false;
+        const end = () => { if (!fin) { fin = true; done && done(true); } };
+        a.onended = end; a.onerror = end; a.play().catch(end); },
+      stop() { if (cur) cur.pause(); },
     };
   })();
 
@@ -185,9 +183,9 @@
         if (s.k === 'map') Audio.engine();
         if (s.k === 'check') (s.items[v] || s.items.pub).forEach((_, k) => Audio.ding(.3 + k * .45));
         if (s.k === 'end') Audio.chime();
-        let spoke = !(Voice.on && cap), waited = false;
+        const vo = VO[el.dataset.clip] && VO[el.dataset.clip][v] && VO[el.dataset.clip][v][i]; let spoke = !(Voice.on && vo), waited = false;
         const maybe = () => { if (spoke && waited) go(); };
-        if (!spoke) { Audio.duck(true); Voice.say(plain(cap), () => { Audio.duck(false); setTimeout(() => { spoke = true; maybe(); }, 250); }); }
+        if (!spoke) { Audio.duck(true); Voice.say(vo, () => { Audio.duck(false); setTimeout(() => { spoke = true; maybe(); }, 250); }); }
         timer = setTimeout(() => { waited = true; maybe(); }, d);
       } else timer = setTimeout(go, d);
     };
@@ -211,9 +209,9 @@
     box = document.createElement('div'); box.className = 'vbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.innerHTML = `<div class="vc big" data-clip="${key}"></div>
       <div class="vtop"><div class="vtog dark" role="group" aria-label="Vocabulaire"><button type="button" data-setv="pub" aria-pressed="${v === 'pub'}">Grand public</button><button type="button" data-setv="pro" aria-pressed="${v === 'pro'}">Pro</button></div>
-      <span class="vbtns"><button type="button" class="ib" data-a="snd" aria-label="Couper le son">${ICO.snd}</button>${Voice.ok ? `<button type="button" class="ib on" data-a="voice" aria-label="Voix off">${ICO.voice}</button>` : ''}<button type="button" class="ib" data-a="close" aria-label="Fermer">${ICO.close}</button></span></div>
+      <span class="vbtns"><button type="button" class="ib" data-a="snd" aria-label="Couper le son">${ICO.snd}</button>${VO[key] ? `<button type="button" class="ib on" data-a="voice" aria-label="Voix off">${ICO.voice}</button>` : ''}<button type="button" class="ib" data-a="close" aria-label="Fermer">${ICO.close}</button></span></div>
       <div class="vend" hidden><button type="button" class="btn" data-a="replay">${ICO.replay} Revoir</button><a class="btn soft" href="contact.html?type=offert">Recevoir 3 clips offerts</a></div>
-      <p class="vnote">Démo : voix de synthèse et musique générée. Sur vos clips : votre voix ou celle de l'intervenant.</p>`;
+      <p class="vnote">Démo : musique et bruitages. Sur vos clips : la vraie voix de la personne filmée.</p>`;
     document.body.appendChild(box); document.documentElement.classList.add('noscroll');
     const vc = box.querySelector('.vc'), endEl = box.querySelector('.vend');
     const p = mount(vc, { big: true, v: () => v, onEnd: () => { endEl.hidden = false; } });
