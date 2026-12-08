@@ -37,9 +37,9 @@
     ['3. Les contenus', [
       ['Liens des épisodes', val(f.liens)], ['Durée totale', val(f.duree)], ['Langue', val(f.langue)]]],
     ['4. Objectif et public', [
-      ['Objectifs', group('obj')], ['Univers', group('univ')], ['Vocabulaire', group('voc')], ['Public visé', val(f.cible)], ['Réseaux', group('res')]]],
+      ['Objectifs', group('obj')], ['Univers', group('univ')], ['Vocabulaire', group('voc')], ['Public visé', val(f.cible)], ['Réseaux', group('res')], ['Option multi-réseaux', group('multi')]]],
     ['5. Style', [
-      ['Ton', group('ton')], ['Musique', group('mus')], ['Sous-titres', group('sst')], ['Formats', group('fmt')]]],
+      ['Ton', group('ton')], ['Voix', group('voix')], ['Musique', group('mus')], ['Sous-titres', group('sst')], ['Formats', group('fmt')]]],
     ['6. Charte et consignes', [
       ['Couleurs à respecter', val(f.couleurs)], ['Logo à intégrer', group('logo')], ['Mentions obligatoires', val(f.mentions)],
       ['À mettre en avant', val(f.avant)], ['À éviter', val(f.eviter)], ['Termes techniques', val(f.termes)], ['Validation par', val(f.valide)]]],
