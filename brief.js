@@ -37,7 +37,7 @@
     ['3. Les contenus', [
       ['Liens des épisodes', val(f.liens)], ['Durée totale', val(f.duree)], ['Langue', val(f.langue)]]],
     ['4. Objectif et public', [
-      ['Objectifs', group('obj')], ['Public visé', val(f.cible)], ['Réseaux', group('res')]]],
+      ['Objectifs', group('obj')], ['Univers', group('univ')], ['Vocabulaire', group('voc')], ['Public visé', val(f.cible)], ['Réseaux', group('res')]]],
     ['5. Style', [
       ['Ton', group('ton')], ['Musique', group('mus')], ['Sous-titres', group('sst')], ['Formats', group('fmt')]]],
     ['6. Charte et consignes', [
