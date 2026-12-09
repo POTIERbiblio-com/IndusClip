@@ -152,7 +152,7 @@
   const logoSVG = () => { const l = document.querySelector('.logo svg'); return l ? l.outerHTML : ''; };
 
   G.count = (s, v) => `<div class="g-count"><b data-to="${s.g.to}" data-suf="${esc(s.g.suf || '')}">0</b><span>${esc((s.g.lab[v] || s.g.lab.pub))}</span></div>`;
-  G.end = (s, v) => `<div class="g-end"><div><span class="lg">${logoSVG()}</span><b>Indus<span>Clip</span></b><p>${esc(s.g.line[v] || s.g.line.pub)}</p></div></div>`;
+  G.end = (s, v) => `<div class="g-end"><div><span class="lg">${logoSVG()}</span><p>${esc(s.g.line[v] || s.g.line.pub)}</p></div></div>`;
   const VSRC = (id, big) => (big ? [720, 360] : [360]).map(q => `<source src="https://assets.mixkit.co/videos/${id}/${id}-${q}.mp4" type="video/mp4">`).join('');
   const TRANS = ['push', 'zoom', 'blur', 'leak', 'rise', 'zoom'];
   const KB = ['kb-in', 'kb-l', 'kb-r', 'kb-up'];

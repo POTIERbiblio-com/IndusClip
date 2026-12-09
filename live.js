@@ -2,6 +2,13 @@
 (async () => {
   const B = document.body.dataset, URL0 = B.supaUrl, KEY = B.supaKey;
   if (!URL0 || !KEY) return;
+  // Cloche : notifications non lues du client connecté
+  try {
+    const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x));
+    const tok = k && JSON.parse(localStorage.getItem(k)).access_token;
+    if (tok) { const r = await fetch(`${URL0}/rest/v1/notifications?select=id&lu=eq.false`, { headers: { apikey: KEY, Authorization: `Bearer ${tok}` } });
+      if (r.ok) { const n = (await r.json()).length; document.querySelectorAll('.bell-n').forEach(b => { b.textContent = n; b.hidden = !n; }); } }
+  } catch (e) {}
   const get = async path => { const r = await fetch(`${URL0}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }); if (!r.ok) throw new Error(r.status); return r.json(); };
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 1) Réglages : textes modifiables
