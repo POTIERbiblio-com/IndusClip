@@ -1,6 +1,6 @@
 # Feuille de route — IndusClip
 
-État au 9 décembre 2026. Seul ce qui est coché a été fait et testé.
+État au 9 décembre 2026 (V21 sur branche, non publiée). Seul ce qui est coché a été fait et testé.
 
 ## Fait
 - [x] Site multipage en ligne (GitHub Pages)
@@ -10,6 +10,8 @@
 - [x] Comptes IndusClip séparés de Bouquinote : session à part, comptes Bouquinote refusés, e-mails IndusClip (code prêt et testé, envoi réel à activer)
 
 ## Validations nécessaires de ta part
+- [ ] Refonte visuelle V21 : regarder la branche `refonte-visuelle-v21` et dire si je la fusionne sur `main` (mise en ligne).
+- [ ] Choisir la voix off parmi la présélection (Anaïs, Vincent, Antoine, Léa).
 - [ ] Te connecter sur `admin.html` avec ton compte admin existant (même mot de passe que sur Bouquinote) et vérifier que les onglets se chargent.
 - [ ] Créer un compte client de test sur `espace.html` avec une autre adresse, puis lui créer une commande depuis l'admin.
 - [ ] Autorisation de Ludovic B avant de publier les 4 clips « Yann » (`PUBLISH_YANN = False`).

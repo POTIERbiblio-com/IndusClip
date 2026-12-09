@@ -2,6 +2,21 @@
 
 Ne figurent ici que des actions réellement effectuées. Les tests cités ont été exécutés.
 
+## V21 — 9 décembre 2026 : refonte visuelle « quai de chargement » (branche `refonte-visuelle-v21`, pas encore en ligne)
+
+### Fait
+- Nouvelle direction artistique ajoutée en fin de `style.css` (bloc V21, rien de supprimé au-dessus) : titres en Big Shoulders Display (lettrage de signalétique d'entrepôt), texte en Archivo, bande orange façon marquage au sol devant les titres de section, alignement à gauche, aplats et filets à la place des cartes arrondies à ombre.
+- Retirés car ils donnaient un aspect « généré » : illustrations autocollants (clipart), faux timecodes au-dessus des titres, bandeau défilant, boutons en pilule avec halo, panneau flouté, mot du titre d'accueil en couleur, apparition animée de chaque bloc au défilement (seule l'entrée du haut de page reste, et elle est coupée si l'utilisateur a demandé moins d'animations).
+- Chiffres et prix en grands caractères sur filets ; formules, étapes, encadré « offre de lancement » repris dans le même style ; focus clavier visible en orange.
+- Polices chargées sur les 19 pages ; `style.css?v=24` pour forcer la mise à jour du cache.
+
+### Tests exécutés
+- Captures Chromium bureau (1366 px) et mobile (390 px) des 19 pages : mise en page cohérente, aucune erreur JavaScript liée à la refonte. Seule erreur relevée : chargement de Supabase depuis le CDN, impossible depuis le serveur de test (déjà connu, sans rapport).
+- Les photos Pexels et Google Fonts n'étant pas joignables depuis le serveur de test, les captures utilisent des images extraites des vidéos du site et les mêmes polices servies localement.
+
+### Non testé
+- Rendu avec les vraies photos Pexels dans un navigateur normal (à vérifier sur la branche avant mise en ligne).
+
 ## V20 — 9 décembre 2026 : comptes et e-mails IndusClip séparés de Bouquinote
 
 ### Fait
