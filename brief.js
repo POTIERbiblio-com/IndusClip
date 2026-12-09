@@ -35,6 +35,7 @@
     ['2. La commande', [
       ['Offre', val(f.offre)], ['Nombre de clips', val(f.nb)], ['Début souhaité', val(f.debut) ? new Date(val(f.debut)).toLocaleDateString('fr-FR') : '']]],
     ['3. Les contenus', [
+      ['Ce que le client a', group('dispo')], ['Modèle', group('modele')],
       ['Liens des épisodes', val(f.liens)], ['Durée totale', val(f.duree)], ['Langue', val(f.langue)]]],
     ['4. Sujet, objectif et public', [
       ['Sujet', group('sujet')], ['Thème ou idée', val(f.theme)], ['À mettre en avant', group('promo')],

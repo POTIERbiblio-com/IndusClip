@@ -779,3 +779,41 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .vc[data-real] video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vbox .rvid{width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));object-fit:cover;background:#000}
 @media (max-width:700px){.vbox .rvid{width:100vw;height:100dvh}}
+.clipping-flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:24px auto 8px;max-width:900px}
+.clipping-flow span{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:8px 14px 8px 8px;font-weight:600;font-size:14px;color:var(--nuit);box-shadow:0 4px 14px rgba(11,31,56,.08)}
+.clipping-flow b{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-size:13px}
+.clipping-flow i{width:18px;height:2px;background:var(--orange)}
+@media (max-width:700px){.clipping-flow i{display:none}}
+.vc[data-real] video{background:#0B1F38}
+.tpls{display:grid;gap:28px;margin-top:30px}
+.tpl{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:center;background:#fff;border-radius:22px;padding:22px;box-shadow:0 8px 26px rgba(11,31,56,.08)}
+.tpl .vcwrap{margin:0}
+.tpl h3{margin:8px 0 6px;color:var(--nuit);font-size:24px}
+.tpl-steps{list-style:none;padding:0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px}
+.tpl-steps li{display:flex;align-items:center;gap:7px;background:var(--clair);border-radius:999px;padding:6px 12px 6px 6px;font-weight:600;font-size:14px}
+.tpl-steps b{width:22px;height:22px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center;font-size:12px}
+.tpl-meta{color:var(--gris);font-size:14px}
+.tpl-ph{aspect-ratio:9/16;max-width:260px;width:100%;margin:auto;border-radius:26px;background:linear-gradient(160deg,var(--bleu),var(--nuit));display:grid;place-content:center;justify-items:center;gap:12px;color:#fff;font-weight:700}
+@media (max-width:760px){.tpl{grid-template-columns:1fr}}
+.live-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.live-filters button{border:1.5px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.live-filters button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.live-empty{color:var(--gris);grid-column:1/-1}
+.vccap .dom{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-right:6px}
+.annonce{background:var(--orange);color:#fff;text-align:center;font-weight:700;padding:10px 16px;font-size:15px}
+.narrow{max-width:760px}
+.amsg{font-weight:700;min-height:1.2em}.amsg.ok{color:var(--vert)}.amsg.err{color:#b5480b}
+.linkbtn{background:none;border:0;color:var(--orange);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.atabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.atabs button{border:1.5px solid var(--bleu);background:#fff;color:var(--bleu);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.atabs button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.awho{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chk{display:flex!important;align-items:center;gap:8px;margin:14px 0}
+.aclip{display:grid;grid-template-columns:120px 1fr;gap:16px;background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(11,31,56,.06)}
+.aclip video{width:120px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#0B1F38}
+.aclip input,.aclip select{width:100%;padding:9px 11px;border:1.5px solid #cfd8e3;border-radius:10px;margin-bottom:6px;font:inherit}
+.aclip .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.aclip .o{width:80px;margin:0}
+.btn.danger{background:#fff;color:#b5480b;border:1.5px solid #b5480b}
+#prod input,#pform input,#pform select,#aform input,#sform input{width:100%;padding:12px 14px;border:1.5px solid #cfd8e3;border-radius:12px;font:inherit;background:#fff}
+#pform label,#aform label,#sform label{display:block;font-weight:700;margin:12px 0 6px}
+[hidden]{display:none!important}

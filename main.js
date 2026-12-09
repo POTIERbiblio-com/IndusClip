@@ -302,8 +302,8 @@
     box._p = { pause() { vd.pause(); } };
     try { history.pushState({ vbox: 1 }, ''); } catch (e) {}
   };
-  document.querySelectorAll('.vc[data-clip]').forEach(el => {
-    const k = el.dataset.clip; if (!REAL[k]) return;
+  const mountReal = el => {
+    const k = el.dataset.clip; if (!REAL[k] || el.dataset.real) return;
     el.dataset.real = '1';
     el.innerHTML = `<video src="${REAL[k]}" muted playsinline loop autoplay preload="metadata"></video><span class="vopen">${ICO.play}<span>Voir en grand<small>avec le son</small></span></span>`;
     const vd = el.querySelector('video'); vd.muted = true;
@@ -313,7 +313,9 @@
     el.addEventListener('click', open);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     const w = el.closest('.vcwrap'); if (w) { w.querySelectorAll('.vtog,.sb').forEach(x => x.remove()); }
-  });
+  };
+  document.querySelectorAll('.vc[data-clip]').forEach(mountReal);
+  window.ICreal = (el, url) => { REAL[el.dataset.clip] = url; mountReal(el); };
 
   // ---------- Aperçus dans les pages ----------
   document.querySelectorAll('.vc[data-clip]').forEach(el => {
