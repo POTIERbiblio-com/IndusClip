@@ -166,3 +166,16 @@ grant execute on function public.ic_client_verdict(uuid, text) to authenticated;
 create or replace function public.ic_is_admin() returns boolean language sql stable set search_path = public as $$
   select auth.uid() = 'ADMIN_UUID'::uuid and coalesce(auth.jwt()->>'email','') = 'ADMIN_EMAIL'
 $$;
+
+-- E-mails IndusClip (migration indusclip_emails_propres) : journal d'envoi + test « compte IndusClip ? » réservé au serveur
+create table if not exists public.ic_email_log (
+  id bigint generated always as identity primary key, email text not null, type text not null,
+  ok boolean not null, erreur text, at timestamptz not null default now());
+alter table public.ic_email_log enable row level security;
+create policy "ic admin journal emails" on public.ic_email_log for select using (public.ic_is_admin());
+create index if not exists ic_email_log_email_at on public.ic_email_log(email, type, at desc);
+create or replace function public.ic_compte_indusclip(p_email text) returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from auth.users u join public.ic_profiles p on p.id = u.id where lower(u.email) = lower(p_email))
+$$;
+revoke execute on function public.ic_compte_indusclip(text) from anon, authenticated, public;
+grant execute on function public.ic_compte_indusclip(text) to service_role;

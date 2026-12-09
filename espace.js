@@ -119,22 +119,52 @@ const tab = () => { const h = (location.hash || '#accueil').slice(1);
   if (!document.querySelector('.epane:not([hidden])')) { $('#p-accueil').hidden = false; } };
 addEventListener('hashchange', tab);
 
-// ---------- Connexion
+// ---------- Connexion (session IndusClip séparée de Bouquinote)
 const showApp = async () => { $('#elogin').hidden = true; $('#eapp').hidden = false; await load(); render(); tab(); };
+const view = id => ['#eform', '#esignup', '#eforgot', '#enewpass'].forEach(x => { const el = $(x); if (el) el.hidden = !id.includes(x); });
+// Un compte n'entre dans l'espace que s'il a un profil IndusClip (les comptes Bouquinote sont refusés).
+const isClient = async uid => { const { data } = await sb.from('ic_profiles').select('id').eq('id', uid).maybeSingle(); return !!data; };
+const enter = async user => {
+  if (!(await isClient(user.id))) { await sb.auth.signOut({ scope: 'local' }); $('#elogin').hidden = false; view(['#eform', '#esignup']);
+    return msg('Ce compte n\'est pas un compte IndusClip. Créez votre espace IndusClip avec le formulaire.', false); }
+  me = user; showApp(); };
+const callAuth = async body => { const r = await fetch(B.supaUrl + '/functions/v1/ic-auth', { method: 'POST',
+  headers: { 'Content-Type': 'application/json', apikey: B.supaKey, Authorization: 'Bearer ' + B.supaKey }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) {} if (!r.ok || j.error) throw new Error(j.error || 'Service indisponible, réessayez plus tard.'); return j; };
 (async () => {
   if (!B.supaUrl || !B.supaKey) { DEMO = true; $('#edemo').hidden = false; $('#elogin').hidden = false;
     $('#edemo-go').addEventListener('click', showApp); return; }
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  sb = createClient(B.supaUrl, B.supaKey);
-  const { data: { session } } = await sb.auth.getSession();
-  if (session) { me = session.user; showApp(); } else $('#elogin').hidden = false;
+  sb = createClient(B.supaUrl, B.supaKey, { auth: { storageKey: 'indusclip-auth', detectSessionInUrl: false } });
+  // Lien reçu par e-mail IndusClip : activation du compte ou nouveau mot de passe
+  const q = new URLSearchParams(location.search), th = q.get('token_hash'), ty = q.get('type');
+  if (th && (ty === 'email' || ty === 'recovery')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    const { data, error } = await sb.auth.verifyOtp({ token_hash: th, type: ty });
+    if (error) { $('#elogin').hidden = false; view(['#eform', '#esignup']); msg('Ce lien a expiré ou a déjà servi. Connectez-vous, ou demandez un nouveau lien avec « Mot de passe oublié ».', false); }
+    else if (ty === 'recovery') { $('#elogin').hidden = false; view(['#enewpass']); msg('Choisissez votre nouveau mot de passe.'); }
+    else { msg('Votre espace est activé. Bienvenue !'); await enter(data.user); }
+  } else {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) await enter(session.user); else { $('#elogin').hidden = false; view(['#eform', '#esignup']); }
+  }
   $('#eform').addEventListener('submit', async e => { e.preventDefault();
     const { data, error } = await sb.auth.signInWithPassword({ email: $('#eemail').value.trim(), password: $('#epass').value });
-    if (error) return msg('E-mail ou mot de passe incorrect, ou compte pas encore confirmé.', false);
-    me = data.user; showApp(); });
-  $('#esignup').addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
-    const { error } = await sb.auth.signUp({ email: f.email.value.trim(), password: f.password.value,
-      options: { emailRedirectTo: location.href, data: { app: 'indusclip', prenom: f.prenom.value.trim(), nom: f.nom.value.trim(), entreprise: f.entreprise.value.trim() } } });
-    msg(error ? 'Création impossible : ' + error.message : 'Compte créé : cliquez sur le lien reçu par e-mail pour l\'activer, puis connectez-vous.', !error); });
-  $('#elogout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+    if (error) return msg(/confirm/i.test(error.message) ? 'Compte pas encore activé : cliquez sur le lien reçu par e-mail.' : 'E-mail ou mot de passe incorrect.', false);
+    await enter(data.user); });
+  $('#esignup').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, btn = f.querySelector('button'); btn.disabled = true;
+    try { await callAuth({ action: 'signup', email: f.email.value.trim(), password: f.password.value, prenom: f.prenom.value.trim(), nom: f.nom.value.trim(), entreprise: f.entreprise.value.trim() });
+      f.reset(); msg('Compte créé : ouvrez l\'e-mail IndusClip que nous venons de vous envoyer pour activer votre espace.'); }
+    catch (err) { msg(err.message, false); } btn.disabled = false; });
+  $('#eforgot-go').addEventListener('click', () => { view(['#eforgot']); msg(''); });
+  $('#eforgot-back').addEventListener('click', () => { view(['#eform', '#esignup']); msg(''); });
+  $('#eforgot').addEventListener('submit', async e => { e.preventDefault();
+    try { await callAuth({ action: 'recovery', email: $('#fg-mail').value.trim() });
+      msg('Si cette adresse correspond à un espace IndusClip, un e-mail vient de partir avec un lien pour changer le mot de passe.'); }
+    catch (err) { msg(err.message, false); } });
+  $('#enewpass').addEventListener('submit', async e => { e.preventDefault();
+    const { data, error } = await sb.auth.updateUser({ password: $('#np-pass').value });
+    if (error) return msg('Impossible d\'enregistrer : ' + error.message, false);
+    msg('Mot de passe changé.'); await enter(data.user); });
+  $('#elogout').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); location.reload(); });
 })();

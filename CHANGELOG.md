@@ -2,6 +2,24 @@
 
 Ne figurent ici que des actions réellement effectuées. Les tests cités ont été exécutés.
 
+## V20 — 9 décembre 2026 : comptes et e-mails IndusClip séparés de Bouquinote
+
+### Fait
+- Fonction serveur `ic-auth` déployée sur Supabase (code dans `supabase/functions/ic-auth`) : inscription et « mot de passe oublié ». Supabase génère le lien **sans envoyer son e-mail** ; la fonction envoie un e-mail aux couleurs d'IndusClip (expéditeur « IndusClip », logo, bouton orange) dont le lien ramène sur `espace.html` du site IndusClip. Aucun e-mail ni lien Bouquinote.
+- Envoi via Brevo (gratuit, 300 e-mails/jour). Tant que la clé Brevo n'est pas enregistrée, l'inscription affiche un message clair et ne crée aucun compte.
+- Session IndusClip rangée à part (`indusclip-auth`, admin `indusclip-admin`) : se connecter ou se déconnecter d'IndusClip ne touche pas la session Bouquinote, et inversement.
+- Un compte Bouquinote ne peut pas entrer dans « Mon espace » : seul un compte avec un profil IndusClip est accepté.
+- Nouveau : « Mot de passe oublié » et formulaire « Nouveau mot de passe » dans Mon espace ; activation du compte par le lien de l'e-mail.
+- « Mot de passe oublié » répond pareil que l'adresse soit cliente ou non (on ne révèle pas qui est client) ; renvoi limité à 1 par minute ; chaque envoi est journalisé (`ic_email_log`, lisible par l'admin seulement).
+- Admin : bouton « créer l'accès » retiré (le compte admin existe déjà).
+
+### Tests exécutés
+- Fonction `ic-auth`, exécutée avec Supabase et Brevo simulés (14/14) : refus 503 sans clé Brevo sans créer de compte ; e-mail invalide, mot de passe court, champs manquants refusés ; lien généré avec `app: indusclip` ; e-mail envoyé au nom d'IndusClip ; lien vers le site IndusClip, aucun lien Bouquinote ; nom échappé (pas d'injection HTML) ; renvoi bloqué 1 minute ; compte existant → message clair ; mot de passe oublié client → e-mail IndusClip ; compte non client → même réponse, aucun e-mail ; panne Brevo → erreur claire et journalisée.
+- Navigateur mobile (réponses simulées) 15/15 : inscription via la fonction et jamais via l'inscription Supabase directe ; lien d'activation vérifié puis espace ouvert ; jeton retiré de l'adresse ; session sous `indusclip-auth` ; compte Bouquinote refusé avec déconnexion locale seulement ; mot de passe oublié ; nouveau mot de passe ; admin sans bouton de création ; aucune erreur JavaScript.
+
+### Non testé
+- Envoi réel d'un e-mail : impossible tant que la clé Brevo n'est pas enregistrée. Une copie de test publique de la fonction a été refusée (elle aurait exposé des liens de connexion) et l'ajout d'une extension réseau à la base pour tester a aussi été refusé.
+
 ## V19 — 9 décembre 2026 : espace client et admin branchés sur une vraie base
 
 ### Fait

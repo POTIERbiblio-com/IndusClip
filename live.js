@@ -4,8 +4,8 @@
   if (!URL0 || !KEY) return;
   // Cloche : notifications non lues du client connecté
   try {
-    const k = Object.keys(localStorage).find(x => /^sb-.*-auth-token$/.test(x));
-    const tok = k && JSON.parse(localStorage.getItem(k)).access_token;
+    const raw = localStorage.getItem('indusclip-auth');
+    const tok = raw && JSON.parse(raw).access_token;
     if (tok) { const r = await fetch(`${URL0}/rest/v1/ic_notifications?select=id&lu=eq.false`, { headers: { apikey: KEY, Authorization: `Bearer ${tok}` } });
       if (r.ok) { const n = (await r.json()).length; document.querySelectorAll('.bell-n').forEach(b => { b.textContent = n; b.hidden = !n; }); } }
   } catch (e) {}

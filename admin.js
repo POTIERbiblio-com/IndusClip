@@ -7,7 +7,7 @@ if (!B.supaUrl || !B.supaKey) {
   $('#alogin').hidden = true; $('#aoff').hidden = false;
 } else {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  const sb = createClient(B.supaUrl, B.supaKey);
+  const sb = createClient(B.supaUrl, B.supaKey, { auth: { storageKey: 'indusclip-admin' } });
   const SETTINGS = [
     ['annonce', 'Bandeau d\'annonce en haut du site (vide = masqué)'],
     ['hero_titre', 'Titre de la page d\'accueil'],
@@ -26,13 +26,7 @@ if (!B.supaUrl || !B.supaKey) {
     if (error) return msg('Connexion impossible : e-mail ou mot de passe incorrect, ou compte pas encore confirmé.', false);
     msg('Connecté.'); show();
   });
-  $('#asignup').addEventListener('click', async () => {
-    const email = $('#aemail').value.trim(), password = $('#apass').value;
-    if (password.length < 8) return msg('Choisissez un mot de passe d\'au moins 8 caractères.', false);
-    const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href, data: { app: 'indusclip', prenom: 'Équipe', nom: 'IndusClip' } } });
-    msg(error ? 'Création impossible : ' + error.message : 'Accès créé. Cliquez sur le lien reçu par e-mail pour le confirmer, puis connectez-vous ici.', !error);
-  });
-  $('#alogout').addEventListener('click', async () => { await sb.auth.signOut(); show(); });
+  $('#alogout').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); show(); });
   // ---- Publier un clip
   $('#pform').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, file = f.video.files[0];
