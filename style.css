@@ -932,3 +932,9 @@ header .logo .wmk{height:30px;width:auto;display:block}
 .arep{padding:0 14px 14px;display:grid;gap:8px}.arep select,.arep textarea,.ord select,.ord input{width:100%;padding:9px 11px;border:1.5px solid #cfd8e3;border-radius:10px;font:inherit}
 .ord .row,.arep .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.ord .row>*{flex:1;min-width:140px}
 #edemo b{font-size:20px;display:block}#edemo p{font-size:15px;line-height:1.5}
+
+/* V19 : cloche visible sur mobile */
+.mbell{display:none;position:relative;color:#fff;width:44px;height:44px;place-items:center;margin-left:auto}
+.mbell svg{width:22px;height:22px}
+.mbell .bell-n{position:absolute;top:4px;right:2px}
+@media (max-width:980px){.mbell{display:grid}}

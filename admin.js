@@ -29,7 +29,7 @@ if (!B.supaUrl || !B.supaKey) {
   $('#asignup').addEventListener('click', async () => {
     const email = $('#aemail').value.trim(), password = $('#apass').value;
     if (password.length < 8) return msg('Choisissez un mot de passe d\'au moins 8 caractères.', false);
-    const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href } });
+    const { error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href, data: { app: 'indusclip', prenom: 'Équipe', nom: 'IndusClip' } } });
     msg(error ? 'Création impossible : ' + error.message : 'Accès créé. Cliquez sur le lien reçu par e-mail pour le confirmer, puis connectez-vous ici.', !error);
   });
   $('#alogout').addEventListener('click', async () => { await sb.auth.signOut(); show(); });
@@ -40,16 +40,16 @@ if (!B.supaUrl || !B.supaKey) {
     if (file.size > 50 * 1024 * 1024) return msg('Vidéo trop lourde : 50 Mo maximum.', false);
     msg('Envoi de la vidéo… ne fermez pas la page.');
     const path = `${Date.now()}-${file.name.replace(/[^a-z0-9.]+/gi, '-').toLowerCase()}`;
-    const up = await sb.storage.from('clips').upload(path, file, { contentType: file.type || 'video/mp4' });
+    const up = await sb.storage.from('ic-clips').upload(path, file, { contentType: file.type || 'video/mp4' });
     if (up.error) return msg('Envoi impossible : ' + up.error.message, false);
-    const url = sb.storage.from('clips').getPublicUrl(path).data.publicUrl;
-    const { error } = await sb.from('clips').insert({ title: f.titre.value.trim(), domain: f.domaine.value, tag: f.bandeau.value.trim(), description: f.desc.value.trim(), video_url: url, video_path: path, published: f.publie.checked });
+    const url = sb.storage.from('ic-clips').getPublicUrl(path).data.publicUrl;
+    const { error } = await sb.from('ic_clips').insert({ title: f.titre.value.trim(), domain: f.domaine.value, tag: f.bandeau.value.trim(), description: f.desc.value.trim(), video_url: url, video_path: path, published: f.publie.checked });
     if (error) return msg('Enregistrement impossible : ' + error.message, false);
     f.reset(); msg('Clip publié.'); loadClips();
   });
   const DOMS = ['Logistique', 'Industrie', 'Transport', 'Médias', 'Conseil', 'Autre'];
   const loadClips = async () => {
-    const { data, error } = await sb.from('clips').select('*').order('sort').order('created_at', { ascending: false });
+    const { data, error } = await sb.from('ic_clips').select('*').order('sort').order('created_at', { ascending: false });
     if (error) return msg(error.message, false);
     $('#alist').innerHTML = data.length ? data.map(c => `<div class="aclip" data-id="${c.id}"><video src="${esc(c.video_url)}" muted playsinline preload="metadata"></video>
       <div><input class="t" value="${esc(c.title)}" aria-label="Titre"><select class="d" aria-label="Domaine">${DOMS.map(d => `<option${d === c.domain ? ' selected' : ''}>${d}</option>`).join('')}</select>
@@ -60,14 +60,14 @@ if (!B.supaUrl || !B.supaKey) {
   $('#alist').addEventListener('click', async e => {
     const row = e.target.closest('.aclip'); if (!row) return; const id = row.dataset.id;
     if (e.target.classList.contains('s')) {
-      const { error } = await sb.from('clips').update({ title: row.querySelector('.t').value, domain: row.querySelector('.d').value, tag: row.querySelector('.g').value, description: row.querySelector('.x').value, published: row.querySelector('.p').checked, sort: +row.querySelector('.o').value || 0 }).eq('id', id);
+      const { error } = await sb.from('ic_clips').update({ title: row.querySelector('.t').value, domain: row.querySelector('.d').value, tag: row.querySelector('.g').value, description: row.querySelector('.x').value, published: row.querySelector('.p').checked, sort: +row.querySelector('.o').value || 0 }).eq('id', id);
       msg(error ? error.message : 'Modifications enregistrées.', !error);
     }
     if (e.target.classList.contains('del')) {
       if (!confirm('Supprimer ce clip du site ?')) return;
-      const { data } = await sb.from('clips').select('video_path').eq('id', id).single();
-      if (data && data.video_path) await sb.storage.from('clips').remove([data.video_path]);
-      const { error } = await sb.from('clips').delete().eq('id', id);
+      const { data } = await sb.from('ic_clips').select('video_path').eq('id', id).single();
+      if (data && data.video_path) await sb.storage.from('ic-clips').remove([data.video_path]);
+      const { error } = await sb.from('ic_clips').delete().eq('id', id);
       msg(error ? error.message : 'Clip supprimé.', !error); loadClips();
     }
   });
@@ -84,7 +84,7 @@ if (!B.supaUrl || !B.supaKey) {
   };
   let TK = [], CL = {};
   const loadTickets = async () => {
-    const [{ data: t }, { data: p }] = await Promise.all([sb.from('tickets').select('*, messages(*)'), sb.from('profiles').select('*')]);
+    const [{ data: t }, { data: p }] = await Promise.all([sb.from('ic_tickets').select('*, messages:ic_messages(*)'), sb.from('ic_profiles').select('*')]);
     TK = t || []; CL = Object.fromEntries((p || []).map(x => [x.id, x]));
     $('#o-client').innerHTML = (p || []).map(x => `<option value="${x.id}">${esc((x.prenom || '') + ' ' + (x.nom || ''))} — ${esc(x.entreprise || '')}</option>`).join('');
     drawTickets();
@@ -102,16 +102,16 @@ if (!B.supaUrl || !B.supaKey) {
   ['#tk-sort', '#tk-cat', '#tk-st'].forEach(x => $(x).addEventListener('change', drawTickets));
   $('#tk-list').addEventListener('change', e => { if (e.target.classList.contains('tpl')) { const f = e.target.closest('form'); f.querySelector('textarea').value = TPL[e.target.value].replace('{prenom}', f.dataset.prenom || ''); } });
   $('#tk-list').addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
-    const { error } = await sb.from('messages').insert({ ticket_id: f.dataset.id, auteur: 'admin', corps: f.querySelector('textarea').value.trim() });
+    const { error } = await sb.from('ic_messages').insert({ ticket_id: f.dataset.id, auteur: 'admin', corps: f.querySelector('textarea').value.trim() });
     msg(error ? error.message : 'Réponse envoyée : le client est notifié.', !error); loadTickets(); });
   $('#tk-list').addEventListener('click', async e => { if (!e.target.classList.contains('solve')) return;
-    const id = e.target.closest('form').dataset.id; const { error } = await sb.from('tickets').update({ statut: 'resolu' }).eq('id', id);
+    const id = e.target.closest('form').dataset.id; const { error } = await sb.from('ic_tickets').update({ statut: 'resolu' }).eq('id', id);
     msg(error ? error.message : 'Demande résolue.', !error); loadTickets(); });
   // ---- Commandes et suivi
   const ST = { recue: 'Reçue', en_traitement: 'Prise en charge', en_montage: 'En montage', a_valider: 'À valider (livrée)', corrections: 'Corrections demandées', validee: 'Validée', annulee: 'Annulée' };
   const addWorkdays = n => { const d = new Date(); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d.toISOString().slice(0, 10); };
   const loadOrders = async () => {
-    const { data } = await sb.from('orders').select('*, deliveries(*)').order('created_at', { ascending: false });
+    const { data } = await sb.from('ic_orders').select('*, deliveries:ic_deliveries(*)').order('created_at', { ascending: false });
     $('#ord-list').innerHTML = (data || []).map(o => { const c = CL[o.client_id] || {}; const late = o.echeance && new Date(o.echeance) < new Date() && !['validee', 'annulee'].includes(o.statut);
       return `<div class="ord" data-id="${o.id}" data-client="${o.client_id}"><div class="ohead"><b>${esc(o.titre)}</b><span>${esc((c.prenom || '') + ' ' + (c.nom || ''))} · ${esc(c.entreprise || '')} · ${esc(o.formule || '')} · échéance ${o.echeance ? new Date(o.echeance).toLocaleDateString('fr-FR') : '—'} ${late ? '<b style="color:#b5480b">· EN RETARD</b>' : ''}</span></div>
       <div class="row"><select class="ost">${Object.entries(ST).map(([k, v]) => `<option value="${k}"${k === o.statut ? ' selected' : ''}>${v}</option>`).join('')}</select><button class="btn soft osave" type="button">Mettre à jour le statut</button></div>
@@ -119,28 +119,28 @@ if (!B.supaUrl || !B.supaKey) {
       <p class="hint">${(o.deliveries || []).length} clip(s) livré(s) · corrections utilisées : ${o.corrections_utilisees || 0} / 2</p></div>`; }).join('') || '<p>Aucune commande.</p>';
   };
   $('#oform').addEventListener('submit', async e => { e.preventDefault();
-    const { error } = await sb.from('orders').insert({ client_id: $('#o-client').value, titre: $('#o-titre').value.trim(), formule: $('#o-form').value, nb_clips: +$('#o-nb').value || 1, echeance: addWorkdays(5) });
+    const { error } = await sb.from('ic_orders').insert({ client_id: $('#o-client').value, titre: $('#o-titre').value.trim(), formule: $('#o-form').value, nb_clips: +$('#o-nb').value || 1, echeance: addWorkdays(5) });
     msg(error ? error.message : 'Commande créée : le client la voit dans son espace.', !error); e.target.reset(); loadOrders(); });
   $('#ord-list').addEventListener('click', async e => { const row = e.target.closest('.ord'); if (!row) return;
     if (e.target.classList.contains('osave')) { const st = row.querySelector('.ost').value; const upd = { statut: st };
       if (st === 'corrections') upd.echeance = addWorkdays(2);
-      const { error } = await sb.from('orders').update(upd).eq('id', row.dataset.id); msg(error ? error.message : 'Statut mis à jour : le client est notifié.', !error); loadOrders(); }
+      const { error } = await sb.from('ic_orders').update(upd).eq('id', row.dataset.id); msg(error ? error.message : 'Statut mis à jour : le client est notifié.', !error); loadOrders(); }
     if (e.target.classList.contains('odeliver')) { const file = row.querySelector('.ofile').files[0]; if (!file) return msg('Choisissez la vidéo à livrer.', false);
       msg('Envoi de la vidéo…'); const path = `livraisons/${row.dataset.id}/${Date.now()}-${file.name.replace(/[^a-z0-9.]+/gi, '-')}`;
-      const up = await sb.storage.from('clips').upload(path, file, { contentType: file.type || 'video/mp4' }); if (up.error) return msg(up.error.message, false);
-      const url = sb.storage.from('clips').getPublicUrl(path).data.publicUrl;
-      let r = await sb.from('deliveries').insert({ order_id: row.dataset.id, client_id: row.dataset.client, titre: row.querySelector('.otitle').value.trim() || file.name, video_url: url, video_path: path }); if (r.error) return msg(r.error.message, false);
-      r = await sb.from('orders').update({ statut: 'a_valider' }).eq('id', row.dataset.id); msg(r.error ? r.error.message : 'Clip livré : le client est notifié et peut valider.', !r.error); loadOrders(); }
+      const up = await sb.storage.from('ic-clips').upload(path, file, { contentType: file.type || 'video/mp4' }); if (up.error) return msg(up.error.message, false);
+      const url = sb.storage.from('ic-clips').getPublicUrl(path).data.publicUrl;
+      let r = await sb.from('ic_deliveries').insert({ order_id: row.dataset.id, client_id: row.dataset.client, titre: row.querySelector('.otitle').value.trim() || file.name, video_url: url, video_path: path }); if (r.error) return msg(r.error.message, false);
+      r = await sb.from('ic_orders').update({ statut: 'a_valider' }).eq('id', row.dataset.id); msg(r.error ? r.error.message : 'Clip livré : le client est notifié et peut valider.', !r.error); loadOrders(); }
   });
   // ---- Réglages du site
   const loadSettings = async () => {
-    const { data } = await sb.from('site_settings').select('*'); const S = Object.fromEntries((data || []).map(x => [x.key, x.value]));
+    const { data } = await sb.from('ic_site_settings').select('*'); const S = Object.fromEntries((data || []).map(x => [x.key, x.value]));
     $('#sform').innerHTML = SETTINGS.map(([k, l]) => `<label for="s_${k}">${l}</label><input id="s_${k}" data-k="${k}" value="${esc(S[k] || '')}">`).join('') + '<button class="btn mt" type="submit">Enregistrer les réglages</button>';
   };
   $('#sform').addEventListener('submit', async e => {
     e.preventDefault();
     const rows = [...e.target.querySelectorAll('[data-k]')].map(i => ({ key: i.dataset.k, value: i.value.trim(), updated_at: new Date().toISOString() }));
-    const { error } = await sb.from('site_settings').upsert(rows);
+    const { error } = await sb.from('ic_site_settings').upsert(rows);
     msg(error ? error.message : 'Réglages enregistrés : ils sont en ligne.', !error);
   });
   document.querySelectorAll('.atabs button').forEach(b => b.addEventListener('click', () => {

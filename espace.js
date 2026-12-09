@@ -33,13 +33,13 @@ const load = async () => {
   if (DEMO) { D = D || demo(); return; }
   const uid = me.id;
   const [p, o, dl, t, n, s, pay] = await Promise.all([
-    sb.from('profiles').select('*').eq('id', uid).single(),
-    sb.from('orders').select('*').order('created_at', { ascending: false }),
-    sb.from('deliveries').select('*').order('created_at', { ascending: false }),
-    sb.from('tickets').select('*, messages(*)').order('updated_at', { ascending: false }),
-    sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(50),
-    sb.from('subscriptions').select('*').maybeSingle(),
-    sb.from('payments').select('*').order('date', { ascending: false })]);
+    sb.from('ic_profiles').select('*').eq('id', uid).single(),
+    sb.from('ic_orders').select('*').order('created_at', { ascending: false }),
+    sb.from('ic_deliveries').select('*').order('created_at', { ascending: false }),
+    sb.from('ic_tickets').select('*, messages:ic_messages(*)').order('updated_at', { ascending: false }),
+    sb.from('ic_notifications').select('*').order('created_at', { ascending: false }).limit(50),
+    sb.from('ic_subscriptions').select('*').maybeSingle(),
+    sb.from('ic_payments').select('*').order('date', { ascending: false })]);
   D = { profile: p.data || {}, orders: o.data || [], deliveries: dl.data || [], tickets: t.data || [], notifications: n.data || [], subscription: s.data, payments: pay.data || [] };
   D.tickets.forEach(x => x.messages && x.messages.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
 };
@@ -88,10 +88,10 @@ const render = () => {
 const act = async (fn, okMsg) => { if (DEMO) { msg('Aperçu : cette action sera active à l\'ouverture de l\'espace client.'); return; } try { await fn(); await load(); render(); msg(okMsg); } catch (e) { msg('Action impossible : ' + e.message, false); } };
 document.addEventListener('click', async e => {
   const ok = e.target.closest('[data-ok]');
-  if (ok) act(async () => { const r = await sb.from('orders').update({ statut: 'validee' }).eq('id', ok.dataset.ok); if (r.error) throw r.error; }, 'Merci ! Commande validée.');
+  if (ok) act(async () => { const r = await sb.rpc('ic_client_verdict', { p_order: ok.dataset.ok, p_statut: 'validee' }); if (r.error) throw r.error; }, 'Merci ! Commande validée.');
   if (e.target.closest('[data-portal]')) msg('La gestion de l\'abonnement en ligne arrive avec le paiement sécurisé. En attendant, écrivez-nous dans « Mes demandes ».');
   const n = e.target.closest('[data-n]');
-  if (n && !DEMO) { await sb.from('notifications').update({ lu: true }).eq('id', n.dataset.n); }
+  if (n && !DEMO) { await sb.from('ic_notifications').update({ lu: true }).eq('id', n.dataset.n); }
   if (n && DEMO) { const x = D.notifications.find(z => z.id == n.dataset.n); if (x) x.lu = true; bell(); }
 });
 document.addEventListener('submit', e => {
@@ -99,14 +99,14 @@ document.addEventListener('submit', e => {
   if (f.classList.contains('corr')) { e.preventDefault(); const txt = f.querySelector('textarea').value.trim();
     if (txt.split('\n').filter(l => l.trim().length > 4).length < 1) return msg('Listez au moins une correction précise.', false);
     act(async () => { const o = D.orders.find(x => x.id === f.dataset.id);
-      let r = await sb.from('orders').update({ statut: 'corrections', corrections_utilisees: (o.corrections_utilisees || 0) + 1 }).eq('id', o.id); if (r.error) throw r.error;
-      r = await sb.from('tickets').insert({ client_id: me.id, categorie: 'Commander', objet: 'Corrections : ' + o.titre.slice(0, 70) }).select().single(); if (r.error) throw r.error;
-      r = await sb.from('messages').insert({ ticket_id: r.data.id, auteur: 'client', corps: txt }); if (r.error) throw r.error; }, 'Corrections envoyées : livrées sous 2 jours ouvrés.'); }
+      let r = await sb.rpc('ic_client_verdict', { p_order: o.id, p_statut: 'corrections' }); if (r.error) throw r.error;
+      r = await sb.from('ic_tickets').insert({ client_id: me.id, categorie: 'Commander', objet: 'Corrections : ' + o.titre.slice(0, 70) }).select().single(); if (r.error) throw r.error;
+      r = await sb.from('ic_messages').insert({ ticket_id: r.data.id, auteur: 'client', corps: txt }); if (r.error) throw r.error; }, 'Corrections envoyées : livrées sous 2 jours ouvrés.'); }
   if (f.classList.contains('rep')) { e.preventDefault(); const txt = f.querySelector('textarea').value.trim();
-    act(async () => { const r = await sb.from('messages').insert({ ticket_id: f.dataset.id, auteur: 'client', corps: txt }); if (r.error) throw r.error; }, 'Message envoyé.'); }
+    act(async () => { const r = await sb.from('ic_messages').insert({ ticket_id: f.dataset.id, auteur: 'client', corps: txt }); if (r.error) throw r.error; }, 'Message envoyé.'); }
   if (f.id === 'newtk') { e.preventDefault();
-    act(async () => { let r = await sb.from('tickets').insert({ client_id: me.id, categorie: f.cat.value, objet: f.objet.value.trim() }).select().single(); if (r.error) throw r.error;
-      r = await sb.from('messages').insert({ ticket_id: r.data.id, auteur: 'client', corps: f.corps.value.trim() }); if (r.error) throw r.error; f.reset(); }, 'Demande envoyée. Réponse sous 24 h ouvrées.'); }
+    act(async () => { let r = await sb.from('ic_tickets').insert({ client_id: me.id, categorie: f.cat.value, objet: f.objet.value.trim() }).select().single(); if (r.error) throw r.error;
+      r = await sb.from('ic_messages').insert({ ticket_id: r.data.id, auteur: 'client', corps: f.corps.value.trim() }); if (r.error) throw r.error; f.reset(); }, 'Demande envoyée. Réponse sous 24 h ouvrées.'); }
 });
 $('#newtk').innerHTML = `<label for="cat">Votre demande concerne</label><select id="cat" name="cat" required>${CATS.map(c => `<option>${c}</option>`).join('')}</select>
   <label for="objet">Objet (une phrase courte)</label><input id="objet" name="objet" required minlength="3" maxlength="90" placeholder="ex. Ajouter notre logo en fin de clip">
@@ -134,7 +134,7 @@ const showApp = async () => { $('#elogin').hidden = true; $('#eapp').hidden = fa
     me = data.user; showApp(); });
   $('#esignup').addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
     const { error } = await sb.auth.signUp({ email: f.email.value.trim(), password: f.password.value,
-      options: { emailRedirectTo: location.href, data: { prenom: f.prenom.value.trim(), nom: f.nom.value.trim(), entreprise: f.entreprise.value.trim() } } });
+      options: { emailRedirectTo: location.href, data: { app: 'indusclip', prenom: f.prenom.value.trim(), nom: f.nom.value.trim(), entreprise: f.entreprise.value.trim() } } });
     msg(error ? 'Création impossible : ' + error.message : 'Compte créé : cliquez sur le lien reçu par e-mail pour l\'activer, puis connectez-vous.', !error); });
   $('#elogout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
 })();
